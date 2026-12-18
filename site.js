@@ -22,11 +22,14 @@ function note(a, freq, len, type, vol, drive){
 }
 var NOTES = {m:523.25, i:659.25, l:783.99, k:987.77};
 function play(name){
+  var rate = 1; if(name === 'presave'){ name = 'pre'; rate = 2; }   /* presave = the button sound, one octave up */
   var A = window.AudioContext || window.webkitAudioContext; if(!A) return;
   ac = ac || new A(); ac.resume();
-  if(samples[name]){
-    ac.decodeAudioData(samples[name].slice(0), function(buf){ var s = ac.createBufferSource(); s.buffer = buf; s.connect(ac.destination); s.start(); });
+  var key = name === 'pre' ? 'button' : name;
+  if(samples[key]){
+    ac.decodeAudioData(samples[key].slice(0), function(buf){ var s = ac.createBufferSource(); s.buffer = buf; s.playbackRate.value = rate; s.connect(ac.destination); s.start(); });
   } else if(name === 'button') note(ac, 110, .7, 'sine', .18, true);
+  else if(name === 'pre') note(ac, 220, .7, 'sine', .18, true);
   else note(ac, NOTES[name], .5, 'triangle', .25);
 }
 ['m','i','l','k'].forEach(function(n, idx){
@@ -37,6 +40,7 @@ function play(name){
   });
 });
 document.getElementById('go').addEventListener('click', function(){ play('button'); });
+document.getElementById('presave').addEventListener('click', function(){ play('presave'); });
 
 var pre = document.getElementById('presave');
 if(pre.getAttribute('href').indexOf('PASTE_') !== 0) pre.hidden = false;
@@ -105,7 +109,7 @@ function frame(){
   drops = drops.filter(function(d){ d.x += d.vx; d.y += d.vy; d.vy += .16; d.vx *= .97; d.life -= .024; return d.life > 0; });
   g.clearRect(0,0,W,H);
   band('#F4F0E6', H/2 - 24); band('#140B1F', H/2 + 24);
-  [[true,'#140B1F','#140B1F',dark],[false,'#C6FF3D','#F4F0E6',light]].forEach(function(s){
+  [[true,'#140B1F','#140B1F',dark],[false,'#B9A2FF','#F4F0E6',light]].forEach(function(s){
     g.save(); g.clip(side(s[0]));
     liquid(s[1]);
     g.translate(W/2,H/2); g.rotate(angle); g.drawImage(s[3], -L/2, -lh/2, L, lh);
@@ -125,7 +129,7 @@ var cv = document.getElementById('goo'), x = cv.getContext('2d'), w, h, mx = .5,
 function size(){ var d = Math.min(devicePixelRatio || 1, 2); w = cv.clientWidth; h = cv.clientHeight; cv.width = w*d; cv.height = h*d; x.setTransform(d,0,0,d,0,0); draw(); }
 function draw(){
   x.clearRect(0,0,w,h);
-  var cols = ['rgba(198,255,61,.22)','rgba(255,95,162,.22)','rgba(198,255,61,.10)'];
+  var cols = ['rgba(185,162,255,.22)','rgba(255,143,199,.22)','rgba(185,162,255,.10)'];
   for(var l=0;l<3;l++){
     x.beginPath(); x.moveTo(0,h);
     for(var i=0;i<=w+8;i+=8){

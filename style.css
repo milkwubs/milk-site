@@ -1,7 +1,7 @@
 @font-face{font-family:Bagel;src:url(bagel.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Mono;src:url(mono.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Mono;font-weight:700;src:url(mono-bold.woff2) format("woff2");font-display:swap}
-:root{--cream:#F4F0E6;--bruise:#140B1F;--sour:#C6FF3D;--pink:#FF5FA2}
+:root{--cream:#F4F0E6;--bruise:#140B1F;--sour:#B9A2FF;--pink:#FF8FC7}
 *{margin:0;padding:0;box-sizing:border-box}
 html{background:var(--cream)}
 body{font-family:Mono,monospace;color:var(--bruise);overflow-x:hidden}
