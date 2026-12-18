@@ -147,4 +147,31 @@ size();
 if(!still && 'IntersectionObserver' in window){
   new IntersectionObserver(function(es){ on = es[0].isIntersecting; if(on && !raf) loop(); }).observe(cv);
 }
+
+/* ---- the cursor: swirls between milk vessels on every click ---- */
+var cur = document.getElementById('cur');
+if(matchMedia('(hover:hover) and (pointer:fine)').matches){
+  var csvg = cur.firstElementChild, vessels = ['carton','gallon','glass'], vi = 0;
+  document.documentElement.classList.add('fancy');
+  addEventListener('pointermove', function(e){ cur.style.transform = 'translate3d(' + e.clientX + 'px,' + e.clientY + 'px,0)'; cur.classList.add('on'); });
+  document.documentElement.addEventListener('mouseleave', function(){ cur.classList.remove('on'); });
+  addEventListener('pointerdown', function(e){
+    var r = document.createElement('i'); r.className = 'ripple'; r.style.left = e.clientX + 'px'; r.style.top = e.clientY + 'px';
+    document.body.appendChild(r); setTimeout(function(){ r.remove(); }, 700);
+    vi = (vi + 1) % vessels.length; var next = vessels[vi];
+    if(still || !csvg.animate){ csvg.setAttribute('data-v', next); return; }
+    setTimeout(function(){ csvg.setAttribute('data-v', next); }, 240);
+    csvg.animate([{transform:'rotate(0) scale(1)'},{transform:'rotate(210deg) scale(.15)',offset:.48},{transform:'rotate(360deg) scale(1)'}], {duration:520, easing:'cubic-bezier(.45,0,.25,1)'});
+  });
+}
+
+/* ---- social bubbles: only links you've pasted in show up, split evenly left/right ---- */
+(function(){
+  var L = document.querySelector('.bubs.l'), R = document.querySelector('.bubs.r'), n = 0;
+  [].slice.call(document.querySelectorAll('#srcs a')).forEach(function(a){
+    if(a.getAttribute('href').indexOf('PASTE_') === 0){ a.remove(); return; }
+    a.style.setProperty('--t', (5.2 + (n % 3)*.9) + 's'); a.style.setProperty('--d', (-n*1.3) + 's');
+    (n % 2 ? R : L).appendChild(a); n++;
+  });
+})();
 })();
