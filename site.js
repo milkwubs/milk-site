@@ -41,10 +41,10 @@ document.getElementById('go').addEventListener('click', function(){ play('button
 var pre = document.getElementById('presave');
 if(pre.getAttribute('href').indexOf('PASTE_') !== 0) pre.hidden = false;
 
-/* ---- the logo on the seam: spins with scroll, two-tone, liquid trace ---- */
+/* ---- the logo on the seam: spins with scroll, two-tone, flings liquid ---- */
 (function(){
 var wrap = document.getElementById('seam'), c = document.getElementById('spin'), g = c.getContext('2d');
-var W, H, L, angle = 0, flips = 0, t = 0, seen = true, trails = [[],[],[],[]], ready = false;
+var W, H, L, angle = 0, flips = 0, t = 0, seen = true, drops = [], trails = [[],[],[],[]], ready = false;
 var tips = [[0,-.5],[.5,0],[0,.5],[-.5,0]];           /* where the liquid comes off */
 var img = new Image(), dark, light;
 function tint(color){
@@ -55,7 +55,7 @@ function tint(color){
 function size(){
   var d = Math.min(devicePixelRatio || 1, 2); W = c.clientWidth; H = c.clientHeight;
   L = document.getElementById('flip').offsetWidth; c.width = W*d; c.height = H*d; g.setTransform(d,0,0,d,0,0);
-  trails = [[],[],[],[]];
+  trails = [[],[],[],[]]; drops = [];
 }
 function seam(x){ return H/2 + Math.sin(x*.018 + t)*9 + Math.sin(x*.043 - t*1.7)*6; }
 function side(top){
@@ -69,7 +69,7 @@ function band(color, y){
   g.lineTo(W,y); g.fillStyle = color; g.fill();
 }
 function liquid(color){
-  g.strokeStyle = color; g.lineCap = 'round';
+  g.strokeStyle = color; g.fillStyle = color; g.lineCap = 'round';
   trails.forEach(function(tr){
     for(var i=1;i<tr.length;i++){
       /* thins to nothing as the logo slows, so no dots are left at rest */
@@ -78,6 +78,11 @@ function liquid(color){
       g.lineWidth = L*.075*(i/tr.length)*Math.min(1, (d-.6)/4);
       g.beginPath(); g.moveTo(tr[i-1][0],tr[i-1][1]); g.lineTo(tr[i][0],tr[i][1]); g.stroke();
     }
+  });
+  drops.forEach(function(d){
+    var k = d.life*d.life, sp = Math.hypot(d.vx,d.vy);
+    g.lineWidth = d.r*2*d.life; g.beginPath(); g.moveTo(d.x - d.vx*1.3, d.y - d.vy*1.3); g.lineTo(d.x,d.y); g.stroke();
+    g.beginPath(); g.arc(d.x,d.y,d.r*d.life*.9,0,7); g.fill();
   });
 }
 function frame(){
@@ -91,7 +96,13 @@ function frame(){
   tips.forEach(function(q, i){
     var x = q[0]*L*.94, y = q[1]*lh*.94, px = W/2 + x*cos - y*sin, py = H/2 + x*sin + y*cos, tr = trails[i];
     tr.push([px,py]); if(tr.length > 14) tr.shift();
+    var v = Math.abs(step);
+    if(v > .012 && Math.random() < Math.min(1, v*30) && drops.length < 80){
+      var dir = step > 0 ? 1 : -1, sp = 4 + v*110;
+      drops.push({x:px, y:py, vx:-(py-H/2)/(L*.5)*sp*dir*.5 + (Math.random()-.5)*2, vy:(px-W/2)/(L*.5)*sp*dir*.5 - Math.random()*1.5, r:3+Math.random()*L*.028, life:1});
+    }
   });
+  drops = drops.filter(function(d){ d.x += d.vx; d.y += d.vy; d.vy += .16; d.vx *= .97; d.life -= .024; return d.life > 0; });
   g.clearRect(0,0,W,H);
   band('#F4F0E6', H/2 - 24); band('#140B1F', H/2 + 24);
   [[true,'#140B1F','#140B1F',dark],[false,'#C6FF3D','#F4F0E6',light]].forEach(function(s){
