@@ -26,7 +26,7 @@ h2{font:400 clamp(48px,11vw,128px)/.95 Bagel,cursive;color:var(--sour);text-shad
 @keyframes curdle{0%,100%{border-radius:60px 60px 60px 60px;transform:rotate(0) scale(1)}25%{border-radius:50px 70px 54px 66px;transform:rotate(-1.2deg) scale(1.035)}50%{border-radius:62px 56px 68px 52px;transform:rotate(0) scale(1.05)}75%{border-radius:70px 50px 64px 54px;transform:rotate(1.2deg) scale(1.035)}}
 #toast{margin-top:24px;min-height:1.4em;font-size:13px;color:var(--pink)}
 footer{position:absolute;bottom:18px;font-size:11px;opacity:.6}
-#cur,.ripple{position:fixed;left:0;top:0;pointer-events:none;z-index:9;display:none}
+#cur,.ripple{position:fixed;left:0;top:0;pointer-events:none;z-index:40;display:none}
 @media (hover:hover) and (pointer:fine){
  html.fancy,html.fancy *{cursor:none}
  html.fancy #cur{display:block}
@@ -78,3 +78,22 @@ footer{position:absolute;bottom:18px;font-size:11px;opacity:.6}
  .bubs{position:static;transform:none;flex-direction:row;gap:12px}
  .bubs .bub{--s:52px;margin:0!important}
 }
+
+/* sticker help */
+.helphint{position:absolute;left:50%;bottom:calc(var(--lw)*.3 + 14px);transform:translateX(-50%);z-index:2;background:none;border:0;font:700 clamp(12px,2.6vw,14px)/1.4 Mono,monospace;color:var(--bruise);max-width:26ch;text-wrap:balance;cursor:pointer;text-align:center;-webkit-tap-highlight-color:transparent}
+.helphint .t{text-decoration:underline dotted;text-underline-offset:4px}
+.helphint[hidden]{display:none}
+.helphint .ar{display:block;font-size:22px;line-height:1;margin-top:4px;animation:bob 1.6s ease-in-out infinite}
+.helphint:hover{color:#7a58e0}
+html.helping{overflow:hidden}
+.helppage{position:fixed;inset:0;z-index:20;background:var(--bruise);color:var(--cream);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:84px 20px 28px;text-align:center;overflow:auto}
+.helppage.open{display:flex}
+.helppage h2{font-size:clamp(34px,7vw,64px);max-width:none;margin:0}
+.helppage .sub{max-width:40ch}
+#vid{display:block;width:auto;height:auto;max-width:min(92vw,720px);max-height:62svh;margin-top:8px;border-radius:22px;background:#000;box-shadow:0 8px 0 var(--pink)}
+.back{position:fixed;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));z-index:21;background:none;border:0;padding:4px 14px;font:400 68px/1 Bagel,cursive;color:var(--sour);text-shadow:3px 0 var(--pink);cursor:pointer;-webkit-tap-highlight-color:transparent;display:none}
+.helppage.open .back{display:block}
+.back span{display:block;transform:rotate(-90deg);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.back:hover span,.back:focus-visible span{transform:rotate(-90deg) translateY(-8px)}
+.back:active span{transform:rotate(-90deg) translateY(-2px)}
+.back:focus-visible{outline:3px solid var(--cream);outline-offset:2px;border-radius:16px}

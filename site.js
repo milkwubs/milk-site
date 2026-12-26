@@ -45,11 +45,10 @@ document.getElementById('presave').addEventListener('click', function(){ play('p
 var pre = document.getElementById('presave');
 if(pre.getAttribute('href').indexOf('PASTE_') !== 0) pre.hidden = false;
 
-/* ---- the logo on the seam: spins with scroll, two-tone, flings liquid ---- */
+/* ---- the logo on the seam: spins with scroll, two-tone, ---- */
 (function(){
 var wrap = document.getElementById('seam'), c = document.getElementById('spin'), g = c.getContext('2d');
-var W, H, L, angle = 0, flips = 0, t = 0, seen = true, drops = [], trails = [[],[],[],[]], ready = false;
-var tips = [[0,-.5],[.5,0],[0,.5],[-.5,0]];           /* where the liquid comes off */
+var W, H, L, angle = 0, flips = 0, t = 0, seen = true, ready = false;
 var img = new Image(), dark, light;
 function tint(color){
   var o = document.createElement('canvas'); o.width = img.width; o.height = img.height;
@@ -59,7 +58,6 @@ function tint(color){
 function size(){
   var d = Math.min(devicePixelRatio || 1, 2); W = c.clientWidth; H = c.clientHeight;
   L = document.getElementById('flip').offsetWidth; c.width = W*d; c.height = H*d; g.setTransform(d,0,0,d,0,0);
-  trails = [[],[],[],[]]; drops = [];
 }
 function seam(x){ return H/2 + Math.sin(x*.018 + t)*9 + Math.sin(x*.043 - t*1.7)*6; }
 function side(top){
@@ -72,23 +70,6 @@ function band(color, y){
   for(var x=0;x<=W+8;x+=8) g.lineTo(x, seam(x));
   g.lineTo(W,y); g.fillStyle = color; g.fill();
 }
-function liquid(color){
-  g.strokeStyle = color; g.fillStyle = color; g.lineCap = 'round';
-  trails.forEach(function(tr){
-    for(var i=1;i<tr.length;i++){
-      /* thins to nothing as the logo slows, so no dots are left at rest */
-      var d = Math.hypot(tr[i][0]-tr[i-1][0], tr[i][1]-tr[i-1][1]);
-      if(d < .6) continue;
-      g.lineWidth = L*.075*(i/tr.length)*Math.min(1, (d-.6)/4);
-      g.beginPath(); g.moveTo(tr[i-1][0],tr[i-1][1]); g.lineTo(tr[i][0],tr[i][1]); g.stroke();
-    }
-  });
-  drops.forEach(function(d){
-    var k = d.life*d.life, sp = Math.hypot(d.vx,d.vy);
-    g.lineWidth = d.r*2*d.life; g.beginPath(); g.moveTo(d.x - d.vx*1.3, d.y - d.vy*1.3); g.lineTo(d.x,d.y); g.stroke();
-    g.beginPath(); g.arc(d.x,d.y,d.r*d.life*.9,0,7); g.fill();
-  });
-}
 function frame(){
   requestAnimationFrame(frame);
   if(!ready || !seen) return;
@@ -97,21 +78,10 @@ function frame(){
   var goal = still ? 0 : p*Math.PI + flips*Math.PI;
   var step = (goal - angle)*.1; angle += step;
   var lh = L*img.height/img.width, cos = Math.cos(angle), sin = Math.sin(angle);
-  tips.forEach(function(q, i){
-    var x = q[0]*L*.94, y = q[1]*lh*.94, px = W/2 + x*cos - y*sin, py = H/2 + x*sin + y*cos, tr = trails[i];
-    tr.push([px,py]); if(tr.length > 14) tr.shift();
-    var v = Math.abs(step);
-    if(v > .012 && Math.random() < Math.min(1, v*30) && drops.length < 80){
-      var dir = step > 0 ? 1 : -1, sp = 4 + v*110;
-      drops.push({x:px, y:py, vx:-(py-H/2)/(L*.5)*sp*dir*.5 + (Math.random()-.5)*2, vy:(px-W/2)/(L*.5)*sp*dir*.5 - Math.random()*1.5, r:3+Math.random()*L*.028, life:1});
-    }
-  });
-  drops = drops.filter(function(d){ d.x += d.vx; d.y += d.vy; d.vy += .16; d.vx *= .97; d.life -= .024; return d.life > 0; });
   g.clearRect(0,0,W,H);
   band('#F4F0E6', H/2 - 24); band('#140B1F', H/2 + 24);
   [[true,'#140B1F','#140B1F',dark],[false,'#B9A2FF','#F4F0E6',light]].forEach(function(s){
     g.save(); g.clip(side(s[0]));
-    liquid(s[1]);
     g.translate(W/2,H/2); g.rotate(angle); g.drawImage(s[3], -L/2, -lh/2, L, lh);
     g.restore();
   });
@@ -119,7 +89,61 @@ function frame(){
 img.onload = function(){ dark = tint('#140B1F'); light = tint('#F4F0E6'); size(); ready = true; };
 img.src = window.LOGO_SRC || 'logo.png';
 addEventListener('resize', function(){ if(ready) size(); });
-document.getElementById('flip').addEventListener('click', function(){ flips++; });
+
+/* ---- sticker help page: logo spins, page wipes open from the logo ---- */
+var help = document.getElementById('help'), vid = document.getElementById('vid'), hint = document.getElementById('helphint');
+var helpOn = false, isOpen = false, pushed = false, root = document.documentElement;
+var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function origin(){
+  var r = document.getElementById('seam').getBoundingClientRect();
+  return [innerWidth/2, Math.max(0, Math.min(innerHeight, r.top))];
+}
+function wipe(o, open, done){
+  var R = Math.hypot(Math.max(o[0], innerWidth-o[0]), Math.max(o[1], innerHeight-o[1])) + 20;
+  var from = 'circle(0px at '+o[0]+'px '+o[1]+'px)', to = 'circle('+R+'px at '+o[0]+'px '+o[1]+'px)';
+  if(calm || !help.animate){ done(); return; }
+  var a = help.animate([{clipPath: open ? from : to},{clipPath: open ? to : from}], {duration: 850, easing: 'cubic-bezier(.65,0,.25,1)', fill: 'both'});
+  a.onfinish = function(){ a.cancel(); done(); };
+}
+function showHelp(animated){
+  if(isOpen) return; isOpen = true;
+  if(!vid.getAttribute('src')){ vid.poster = 'stickers.jpg'; vid.src = 'stickers.mp4'; vid.load(); }
+  var o = origin();
+  root.classList.add('helping'); help.classList.add('open'); help.setAttribute('aria-hidden','false'); help.scrollTop = 0;
+  if(animated){
+    flips += 2;
+    help.style.visibility = 'hidden';
+    setTimeout(function(){ help.style.visibility = ''; wipe(o, true, function(){ document.getElementById('back').focus({preventScroll:true}); }); }, calm ? 0 : 380);
+  }
+}
+function hideHelp(){
+  if(!isOpen) return; isOpen = false; vid.pause();
+  var o = origin();
+  wipe(o, false, function(){ help.classList.remove('open'); help.setAttribute('aria-hidden','true'); root.classList.remove('helping'); });
+  if(!calm){ help.classList.add('open'); setTimeout(function(){ flips -= 2; }, 300); }
+}
+function openHelp(){
+  if(isOpen) return;
+  history.pushState({help:1}, '', '#stickers'); pushed = true; showHelp(true);
+}
+function closeHelp(){
+  if(!isOpen) return;
+  if(pushed){ history.back(); } else { history.replaceState(null, '', location.pathname + location.search); hideHelp(); }
+}
+addEventListener('popstate', function(){
+  if(location.hash === '#stickers' && helpOn && !isOpen) showHelp(false);
+  else if(location.hash !== '#stickers' && isOpen){ pushed = false; hideHelp(); }
+});
+addEventListener('keydown', function(e){ if(e.key === 'Escape') closeHelp(); });
+document.getElementById('back').addEventListener('click', closeHelp);
+document.getElementById('flip').addEventListener('click', function(){ if(helpOn) openHelp(); else flips++; });
+hint.addEventListener('click', openHelp);
+/* only switch the help on once stickers.mp4 actually exists on the site */
+fetch('stickers.mp4', {method:'HEAD'}).then(function(r){
+  if(!r.ok) return;
+  helpOn = true; hint.hidden = false;
+  if(location.hash === '#stickers') showHelp(false);
+}).catch(function(){});
 if('IntersectionObserver' in window) new IntersectionObserver(function(es){ seen = es[0].isIntersecting; }).observe(c);
 frame();
 })();

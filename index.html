@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>mîlk — unreleased, slightly curdled</title>
+<title>mîlk — udder wompage</title>
 <meta name="description" content="Unreleased mîlk music. Pop the top.">
-<meta property="og:title" content="mîlk — unreleased, slightly curdled">
+<meta property="og:title" content="mîlk — udder wompage">
 <meta property="og:description" content="Pop the top.">
 <meta property="og:image" content="https://xn--mlk-vma.com/share.png">
 <meta property="og:url" content="https://xn--mlk-vma.com/">
@@ -19,7 +19,9 @@
   <h1 aria-label="mîlk"><button data-f="523.25">m</button><button data-f="659.25">î</button><button data-f="783.99">l</button><button data-f="987.77">k</button></h1>
   <!-- ✏️ WORDS: change the text between the > and < marks. <br> means "new line". -->
   <p class="sub">'Sup sippers! Welcome to my fridge :)<br><br>Exclusive freebies below ↓</p>
-  
+  <!-- ✏️ STICKER HELP HINT (shows up only once stickers.mp4 is on the site) -->
+  <button class="helphint" id="helphint" type="button" hidden><span class="t">Tap here for help on installing my stickers!</span><span class="ar" aria-hidden="true">↓</span></button>
+
 </section>
 <div class="seam" id="seam">
   <canvas id="spin" aria-hidden="true"></canvas>
@@ -49,6 +51,13 @@
   <footer>© mîlk</footer>
 </section>
 </main>
+<section class="helppage" id="help" aria-hidden="true">
+  <button class="back" id="back" type="button" aria-label="back to home"><span>î</span></button>
+  <!-- ✏️ WORDS -->
+  <h2>Sticker install 101</h2>
+  <p class="sub">Quick walkthrough for the transfer stickers I sent out. Press play ↓</p>
+  <video id="vid" controls playsinline preload="none"></video>
+</section>
 <div id="cur" aria-hidden="true"><svg viewBox="0 0 32 44" data-v="carton">
   <g class="v carton"><path d="M7 18 L12 8 V4 H20 V8 L25 18 V42 Q25 43 24 43 H8 Q7 43 7 42 Z"/><path class="ln" d="M7 18 H25"/></g>
   <g class="v gallon"><path fill-rule="evenodd" d="M11 16 H4 Q1 16 1 19 V30 Q1 33 4 33 H11 Z M11 20 H5 Q4 20 4 21 V28 Q4 29 5 29 H11 Z"/><path d="M7 17 Q7 12 11 11.5 L12 9 V4 H20 V9 L21 11.5 Q25 12 25 17 V40 Q25 43 22 43 H10 Q7 43 7 40 Z"/><path class="ln" d="M12 9 H20"/></g>
