@@ -80,11 +80,11 @@ footer{position:absolute;bottom:18px;font-size:11px;opacity:.6}
 }
 
 /* sticker help */
-.helphint{position:absolute;left:50%;bottom:calc(var(--lw)*.3 + 14px);transform:translateX(-50%);z-index:2;background:none;border:0;font:700 clamp(12px,2.6vw,14px)/1.4 Mono,monospace;color:var(--bruise);max-width:26ch;text-wrap:balance;cursor:pointer;text-align:center;-webkit-tap-highlight-color:transparent}
+.helphint{position:absolute;left:calc(50% - clamp(80px,17vw,250px));bottom:calc(var(--lw)*.3 + 34px);transform:translateX(-50%) rotate(-8deg);transform-origin:50% 50%;z-index:4;background:none;border:0;font:700 clamp(12px,2.6vw,14px)/1.4 Mono,monospace;color:var(--bruise);max-width:22ch;text-wrap:balance;cursor:pointer;text-align:center;-webkit-tap-highlight-color:transparent}
 .helphint .t{text-decoration:underline dotted;text-underline-offset:4px}
 .helphint[hidden]{display:none}
-.helphint .ar{display:block;font-size:22px;line-height:1;margin-top:4px;animation:bob 1.6s ease-in-out infinite}
-.helphint:hover{color:#7a58e0}
+.helphint:hover,.helphint:focus-visible{color:#7a58e0;outline:none}
+.helphint:hover .t{text-decoration-style:solid}
 html.helping{overflow:hidden}
 .helppage{position:fixed;inset:0;z-index:20;background:var(--bruise);color:var(--cream);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:84px 20px 28px;text-align:center;overflow:auto}
 .helppage.open{display:flex}
